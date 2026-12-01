@@ -53,7 +53,7 @@ import gears
 import planetary as P
 
 OUT = os.path.join(P.OUT, "spares")
-GATE = os.path.expanduser("~/.claude/skills/print-export-check/scripts/mesh_check.py")
+GATE = os.environ.get("MESH_CHECK_SCRIPT", "")   # optional external mesh checker; skipped when unset
 
 # ============================================================ what comes from the other files
 HALF = P.FACE_W / 2
@@ -853,6 +853,8 @@ def check():
 
 
 def gate(path, bodies):
+    if not GATE or not os.path.isfile(GATE):
+        return True, "mesh check skipped: set MESH_CHECK_SCRIPT to an external mesh checker to run it"
     run = subprocess.run([sys.executable, GATE, path, "--bodies", str(bodies)], capture_output=True, text=True)
     return run.returncode == 0, run.stdout.strip().replace(os.path.dirname(path) + os.sep, "")
 

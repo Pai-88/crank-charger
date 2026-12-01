@@ -1,104 +1,105 @@
 # Crank charger
 
-A hand-crank phone charger: a printed planetary drive, a stepper motor run backwards as an alternator, two Schottky bridges, a capacitor and a buck converter to USB 5 V. Every plastic part is printed; the gearbox is printed in one job, already meshed.
-
-MIT licence · [Design document (PDF)](docs/design_document.pdf) · [Showcase video, 16:9](video/crank_showcase_16x9_filmcraft.mp4) · [9:16](video/crank_showcase_9x16_filmcraft.mp4)
+A hand-crank USB phone charger built around a 3D-printed planetary gearbox and a stepper motor used as an alternator.
 
 <p align="center">
-  <img src="docs/img/assembled.jpg" width="100%" alt="Render of the assembled crank charger: a grey printed frame, an orange herringbone ring gear with three planets and a sun, a spoked hand wheel with a grip, a NEMA23 motor behind the wall and the electronics cover">
+  <img src="docs/img/assembled.jpg" width="100%" alt="Render of the assembled crank charger">
 </p>
-<p align="center"><sub>Rendered from the part files. The machine on the bench is built from these same files.</sub></p>
+
+[Design document (PDF)](docs/design_document.pdf) · [Showcase video 16:9](video/crank_showcase_16x9_filmcraft.mp4) · [Showcase video 9:16](video/crank_showcase_9x16_filmcraft.mp4)
+
+## At a glance
+
+| | |
+|---|---|
+| Gearbox | Herringbone planetary, module 2.4, run as a star drive, 91/37/17 teeth |
+| Ratio | 5.35:1 step-up (hand to motor) |
+| Gearset | Ring, three planets and sun printed in one job, already meshed, 0.28 mm flank gap |
+| Generator | NEMA23 stepper run as an alternator, torque ceiling about 0.335 N m |
+| Electronics | Two SB560 Schottky bridges, 1000 uF 50 V bus capacitor, buck module to USB 5 V |
+| Predicted output | 10 W into the phone for 17.5 W at the hand, at 90 rpm (57 % hand to phone) |
+| Crank load | About 1.85 N m, 19 N on the grip at 100 mm |
+| Printing | PLA and PETG on a Bambu P1S, no supports |
 
 ## Status
 
-**Built, not yet measured.**
-
-| | |
-|---|---|
-| Mechanism | Every plate printed (PLA and PETG on a Bambu P1S) and assembled on the bench, October 2026 |
-| Electronics | Eight SB560 Schottkys soldered lead to lead as a ladder on a card, a 1000 uF 50 V bus capacitor, a 6 to 32 V buck module with a USB-A socket, a 4 to 30 V USB meter in the lead |
-| First sign of life | 12 October 2026: an iPhone 17 Pro showed the charging icon while the wheel was turned. No meter reading, cadence or film yet, so this is an observation, not a result |
-| Prediction | 10 W into the phone for 17.5 W at the hand at 90 rpm, from `design.py`, written down before the first test |
-| Exit test | 60 s of continuous cranking on film, the phone charging, the USB meter in shot, the measured watts next to the predicted number. Due 25 October 2026 |
-
-Nothing in this repository claims a measured number. Iron loss is not modelled and the mesh efficiency is a guess, so the real figure will be lower than the prediction.
+Built and assembled in October 2026. On 12 October 2026 a phone showed the charging icon while the wheel was turned; the measured test (60 s on film with a USB meter in shot) is due 25 October 2026. No measured output is published yet, and the prediction is expected to be optimistic because iron loss is not modelled and mesh efficiency is estimated.
 
 ## How it works
 
-**The generator has a torque ceiling.** `sim/alternator_sweep.py` runs the stepper as an alternator through SPICE: two phases, two Schottky bridges, a DC bus. Winding inductance caps the current whatever the speed. At 400 Hz the coil's reactance is 6.3 ohm against 0.9 ohm of resistance, so the current it can pass stays near 2.5 A and the torque it absorbs is pinned at about 0.335 N m for the NEMA23. Extra watts come only from extra rpm.
+- Winding inductance caps the alternator current at about 2.5 A, so the motor absorbs a fixed torque and extra power comes only from extra speed.
+- The gear train therefore multiplies speed: the hand turns the ring, the sun on the motor shaft turns 5.35 times faster.
+- The planet carrier is fixed. Planets run on 608 bearings on M8 pins tied to the frame, so side load from the hand bypasses the teeth.
+- The buck converter needs about 7 V in. A NEMA17 behind a 5:1 stage cannot reach that after diode drops, which is why the design uses a NEMA23.
+- Each motor phase feeds its own bridge; the two bridges share one DC bus that reaches about 24 V unloaded.
 
-**So the drive multiplies speed, not torque.** The gear train speeds the shaft up 5.35 times. The generator's fixed torque comes back to the hand multiplied by that ratio, which is what makes the crank feel heavy: about 1.85 N m, 19 N on the grip at 100 mm.
+The full chain from 90 rpm to 10 W is worked through in the [design document](docs/design_document.pdf).
 
-**A 5 V buck needs about 7 V in.** A NEMA17 behind one 5:1 stage peaks at 7.8 V and, after two diode drops, leaves the converter nothing. That is why the motor is a NEMA23 and the ratio is what it is.
+## Repository layout
 
-The chain from 90 rpm at the hand to 10 W at the phone is worked through line by line in the [design document](docs/design_document.pdf): ratio, rpm, back-EMF constant 0.318 V per rad/s from the motor's own label, 16 V peak per coil at 482 rpm, reactance, current limit, diode and converter losses, 57 percent hand to phone.
-
-**The honest payoff.** A phone battery holds about 15 Wh. At 10 W into the phone, one percent takes about a minute of cranking at roughly 17 W of effort. This is a demonstrator of a drivetrain and an energy chain, not a practical charger.
-
-## The mechanism
-
-<p align="center">
-  <img src="docs/img/machine.jpg" width="100%" alt="Labelled exploded render of the whole machine along its axle: motor, frame, gearset, pins, spider, wheel, bearings, grip and cover">
-</p>
-
-One herringbone planetary stage, module 2.4, run as a star drive: the carrier is fixed, the ring is what you crank, the sun is on the motor shaft.
-
-| | teeth | role |
-|---|---|---|
-| ring | 91 | the 236 mm wheel you turn, driven through six dogs |
-| planets | 37, three of them | idlers on 608 bearings, on M8 pins fixed to the frame |
-| sun | 17 | on the motor's D-cut shaft, turning 91 / 17 = 5.35 times faster than the hand |
-
-The three pins run from the wall, through the planets, into a fixed spider in front of the gears. The spider carries the axle for a spoked wheel with the grip on it, and that wheel drives the ring through six dogs. The hand's side load goes wheel, axle, spider, pins, wall; the teeth carry torque only. The ring floats and is centred by the planets, which is what shares the load between them.
-
-<p align="center">
-  <img src="docs/img/cartridge.jpg" width="100%" alt="Exploded render of the gear cartridge: ring, three planets, sun, pin spacers, washers, bearings, the three-armed spider and its pin bolts">
-</p>
-
-Herringbone teeth cannot be slid into each other, so ring, planets and sun are printed in place as one job with the flanks 0.28 mm apart. A two-gear coupon printed the same way is the first print: if the coupon gears come apart and spin, the gearset will too.
-
-Everything is generated by `cad/planetary.py` from the tooth counts in `design.transmission()`. The script runs about fifty geometric checks (centre distances, clearances, overhangs, bolt engagement, 3D collision between parts) and refuses to export an STL if one fails.
-
-## The electronics
-
-<p align="center">
-  <img src="docs/img/electronics.jpg" width="100%" alt="Exploded render of the electronics: the diode ladder card flipped to show its eight diodes, the capacitor, the converter and USB meter in their sled, and the cover lifted off">
-</p>
-
-Each stepper phase feeds its own bridge of four SB560 Schottky diodes. The two bridges share a DC bus with a 1000 uF 50 V capacitor (the bus reaches about 24 V unloaded, so 25 V parts are not enough). A ready-made buck module brings it to 5 V on a USB-A socket, and a plug-in USB meter in the lead shows volts, amps and watts. No surface-mount parts and no bare ICs anywhere: the diodes are soldered lead to lead as a ladder taped to a card, with the rule "all eight bands point at plus". The build steps with pictures are in [`electronics/ELECTRONICS.md`](electronics/ELECTRONICS.md).
-
-A printed cover slides over the motor from behind and holds the card, the converter and the meter: [`cover/COVER.md`](cover/COVER.md).
-
-## Printing and building it
-
-<p align="center">
-  <img src="docs/img/plates.jpg" width="100%" alt="All print files laid out in print orientation with their names">
-</p>
-
-- [`PRINT.md`](PRINT.md): print order, slicer settings that survived a first gearset that came out as spaghetti, hardware list, assembly sequence.
-- [`assembly/assembly_steps.pdf`](assembly/assembly_steps.pdf): the build as nine rendered pictures.
-- `cad/stl/`: every part; `cad/stl/batches/` packs them onto full P1S plates, one STL per print job.
-- `cad/stl/spares/`: the repairs made along the way (a clip-together two-half ring, a bayonet wheel, a click-on frame, a wheel keeper band). Each has its own notes file next to it. These were drawn when a part broke on the bench and are not all tested.
-
-## Files
-
-| | |
+| Path | Contents |
 |---|---|
-| `design.py` | the scorer and the prediction lock. `transmission()` holds the design decision; `python3 design.py lock` writes the predicted watts to `prediction.json` before the first test |
-| `sim/alternator_sweep.py` | SPICE sweep of the stepper as an alternator (ngspice) |
-| `cad/gears.py` | involute spur, herringbone and ring-gear generator in CadQuery; rolls a pair through one pitch and measures every gap |
-| `cad/planetary.py` | frame, print-in-place gearset, spider, wheel, grip, spacers, washers, and the checks on them |
-| `cad/wire_cover.py` | the electronics cover |
-| `cad/exploded_figures.py`, `cad/exploded_labels.py` | the labelled exploded pictures (Blender headless, then PIL) |
-| `cad/showcase_video.py` | the showcase renders (Blender) |
-| `video/filmcraft_build.py` | assembles the showcase cut in FilmCraft: picture, narration, titles, fades, export |
-| `electronics/checks.py`, `electronics/verify.py` | expected bench readings and the same numbers with the soft constants banded (ngspice; model values, nothing measured) |
-| `cad/old_spur_stage/` | the single-stage layout this replaced. Complete, never printed |
+| `design.py` | Transmission scorer and prediction lock |
+| `sim/` | SPICE sweep of the stepper as an alternator (ngspice) |
+| `cad/` | CadQuery generators, geometric checks, render scripts; STLs in `cad/stl/` |
+| `electronics/` | Wiring guide and expected bench readings |
+| `cover/` | Electronics cover notes |
+| `assembly/` | Nine-step build guide (PDF and images) |
+| `docs/` | Design document and renders |
+| `video/` | Showcase videos and build script |
 
-Python 3.12 with CadQuery 2.8, shapely and trimesh; Blender 5.2 for the renders; ngspice for the sweep.
+## Getting started
 
-## Tools and credit
+Requires Python 3.12 with CadQuery 2.8, shapely and trimesh; ngspice for the sweep; Blender 5.2 for renders.
 
-The design decisions are mine: the motor, the single big planetary stage, the tooth counts, the module, the print-in-place gearset, and every change made when a part broke. The CAD generators, the checks, the render and video scripts were written with Claude (Anthropic) and reviewed by running them against the printed parts. The renders are of the CAD; the photographs and the measured numbers will be added when the exit test is filmed.
+```sh
+python3 design.py                 # score the chosen transmission
+python3 design.py lock            # write the predicted watts to prediction.json
+python3 sim/alternator_sweep.py   # SPICE sweep of the alternator
+python3 cad/planetary.py          # build and check the parts, export STLs
+python3 cad/batches.py            # pack parts onto P1S plates
+```
 
-Designed by Paing Hein Htet, London, 2026. [paingheinhtet.com](https://paingheinhtet.com)
+`cad/planetary.py` runs about fifty geometric checks and exports nothing if one fails. Print order and slicer settings are in [`PRINT.md`](PRINT.md); start with the two-gear coupon to confirm the print-in-place clearance.
+
+<details>
+<summary>Gear train detail</summary>
+
+| Gear | Teeth | Role |
+|---|---|---|
+| Ring | 91 | The 236 mm wheel you turn, driven through six dogs |
+| Planets | 37 (x3) | Idlers on 608 bearings, on M8 pins fixed to the frame |
+| Sun | 17 | On the motor's D-cut shaft |
+
+The pins run from the wall, through the planets, into a fixed spider. The spider carries the axle for a spoked wheel with the grip, and the wheel drives the ring through six dogs. Side load goes wheel, axle, spider, pins, wall; the teeth carry torque only. The ring floats and is centred by the planets, which shares the load between them.
+
+<p align="center">
+  <img src="docs/img/cartridge.jpg" width="100%" alt="Exploded render of the gear cartridge">
+</p>
+</details>
+
+<details>
+<summary>Electronics detail</summary>
+
+Eight SB560 diodes are soldered lead to lead as a ladder on a card, forming two bridges. The bus capacitor is rated 50 V because the bus reaches about 24 V unloaded. A 6 to 32 V buck module gives 5 V on USB-A, and a plug-in USB meter in the lead shows volts, amps and watts. No surface-mount parts. Build steps: [`electronics/ELECTRONICS.md`](electronics/ELECTRONICS.md). Cover: [`cover/COVER.md`](cover/COVER.md).
+
+<p align="center">
+  <img src="docs/img/electronics.jpg" width="100%" alt="Exploded render of the electronics and cover">
+</p>
+</details>
+
+<details>
+<summary>Spares and earlier layout</summary>
+
+`cad/stl/spares/` holds repair parts drawn when a part broke on the bench: a clip-together two-half ring, a bayonet wheel, a click-on frame and a wheel keeper band. Each has notes alongside it; not all are tested. Their export scripts can run an external mesh checker if `MESH_CHECK_SCRIPT` points to one, and skip that step otherwise.
+
+`cad/old_spur_stage/` is the single-stage spur layout this design replaced. It is complete but was never printed.
+
+The labelled exploded figures come from `cad/exploded_figures.py` and `cad/exploded_labels.py` (Blender, then PIL); the showcase cut is assembled by `video/filmcraft_build.py`.
+</details>
+
+## Licence
+
+MIT. See [LICENSE](LICENSE).
+
+Paing Hein Htet, London, 2026 · [paingheinhtet.com](https://paingheinhtet.com)

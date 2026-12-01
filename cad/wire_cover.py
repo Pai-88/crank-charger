@@ -40,7 +40,7 @@ import batches as plate_rules          # read only: the P1S plate size, edge mar
 import planetary as pl                 # read only: importing it exports nothing
 
 OUT = os.path.join(HERE, "stl", "cover")
-MESH_GATE = os.path.expanduser("~/.claude/skills/print-export-check/scripts/mesh_check.py")
+MESH_GATE = os.environ.get("MESH_CHECK_SCRIPT", "")   # optional external mesh checker; skipped when unset
 
 # ============================================================ FROM THE FRAME (imported, never typed)
 WALL_BACK = -pl.WALL_T                                    # -8
@@ -1446,6 +1446,8 @@ def printer_checks(files):
 
 
 def mesh_gate(path, bodies=1):
+    if not MESH_GATE or not os.path.isfile(MESH_GATE):
+        return "mesh check skipped: set MESH_CHECK_SCRIPT to an external mesh checker to run it", True
     cmd = [sys.executable, MESH_GATE, path] + (["--bodies", str(bodies)] if bodies != 1 else [])
     out = subprocess.run(cmd, capture_output=True, text=True).stdout.strip().splitlines()
     line = out[-1] if out else "no output"

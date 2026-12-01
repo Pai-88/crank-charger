@@ -18,12 +18,13 @@ A hand-crank USB phone charger built around a 3D-printed planetary gearbox and a
 | Generator | NEMA23 stepper run as an alternator, torque ceiling about 0.335 N m |
 | Electronics | Two SB560 Schottky bridges, 1000 uF 50 V bus capacitor, buck module to USB 5 V |
 | Predicted output | 10 W into the phone for 17.5 W at the hand, at 90 rpm (57 % hand to phone) |
+| Measured output | 10.12 W on a USB meter at about 100 rpm (single reading, 3 November 2026) |
 | Crank load | About 1.85 N m, 19 N on the grip at 100 mm |
 | Printing | PLA and PETG on a Bambu P1S, no supports |
 
 ## Status
 
-Built and assembled in October 2026. On 12 October 2026 a phone showed the charging icon while the wheel was turned; the measured test (60 s on film with a USB meter in shot) is due 25 October 2026. No measured output is published yet, and the prediction is expected to be optimistic because iron loss is not modelled and mesh efficiency is estimated.
+Built and assembled in October 2026. On 12 October 2026 a phone showed the charging icon while the wheel was turned. On 3 November 2026 a USB meter read 10.12 W at about 100 rpm (single reading). The 60 s filmed test is still to do. The prediction is expected to be optimistic because iron loss is not modelled and mesh efficiency is estimated.
 
 ## How it works
 
